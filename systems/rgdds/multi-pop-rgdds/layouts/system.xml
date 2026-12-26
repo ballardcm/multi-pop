@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<theme>
+    <formatVersion>7</formatVersion>
+
+    <view name="system">
+        <text name="hardware-manufacturer" extra="true">
+            <pos>0.314102564 0.02962963</pos>
+        </text>
+        <image name="manufacturer-logo" extra="true">
+            <pos>0.349759616 0.075925926</pos>
+        </image>
+        <text name="top-system-name" extra="true">
+            <visible>${platformTextVisible}</visible>
+            <text>{system:collection} ? proper({system:fullName}) : {system:fullName}</text>
+            <pos>0.3125 0.574074074</pos><size>0.075320512 0.212962963</size>
+            <fontPath>${themePath}/assets/fonts/RobotoCondensed-Bold.ttf</fontPath><fontSize>0.04</fontSize><lineSpacing>1</lineSpacing>
+            <color>${accentInk}</color><alignment>center</alignment><forceUppercase>true</forceUppercase><zIndex>3</zIndex>
+        </text>
+        <!-- Keep identity in the rail/header and show the original hardware without baked-in labels. -->
+        <image name="hardware-stage" extra="true">
+            <path>${themePath}/assets/ui/hardware-stage.svg</path>
+            <pos>0.397836538 0.014814815</pos><size>0.286458333 0.890740741</size>
+            <color>${accentWash}</color><linearSmooth>true</linearSmooth><zIndex>2</zIndex>
+        </image>
+        <image name="system-hero" extra="true">
+            <path>${systemIcon}</path>
+            <pos>0.542067308 0.511111111</pos><origin>0.5 0.5</origin>
+            <maxSize>0.276442308 0.755555556</maxSize><linearSmooth>true</linearSmooth><zIndex>3</zIndex>
+        </image>
+        <text name="hero-instruction" extra="true">
+            <text>Swipe left/right to browse · Tap to select</text>
+            <pos>0.40224359 0.940740741</pos><size>0.279246795 0.044444444</size>
+            <fontPath>${themePath}/assets/fonts/Roboto-Regular.ttf</fontPath><fontSize>0.031481481</fontSize>
+            <color>${muted}</color><alignment>center</alignment><zIndex>3</zIndex>
+        </text>
+        <text name="browse-hints" extra="true">
+            <text>A select · B go to… · START menu</text>
+        </text>
+        <text name="system-header" extra="true">
+            <text>Systems</text>
+            <pos>0.703846154 0.025</pos>
+            <size>0.18076923 0.066666667</size>
+            <fontPath>${themePath}/assets/fonts/Roboto-Bold.ttf</fontPath>
+            <fontSize>0.05416666666666667</fontSize>
+            <color>${accentInk}</color>
+            <alignment>left</alignment>
+            <zIndex>3</zIndex>
+        </text>
+        <carousel name="systemcarousel">
+            <type>horizontal</type>
+            <pos>0.846153846 0.45</pos>
+            <origin>0.5 0.5</origin>
+            <size>0.307692308 0.6</size>
+            <logoSize>0.076923077 0.462962963</logoSize>
+            <logoScale>1.15</logoScale>
+            <maxLogoCount>3</maxLogoCount>
+            <minLogoOpacity>0.8</minLogoOpacity>
+            <color>00000000</color>
+            <systemInfoDelay>0</systemInfoDelay>
+            <zIndex>5</zIndex>
+            <defaultTransition>instant</defaultTransition>
+            <transitionSpeed>100</transitionSpeed>
+        </carousel>
+        <image name="logo">
+            <path>${systemCard}</path>
+            <linearSmooth>true</linearSmooth>
+        </image>
+        <text name="logoText">
+            <visible>false</visible>
+        </text>
+        <text name="selected-system-name" extra="true">
+            <text>{system:collection} ? proper({system:fullName}) : {system:fullName}</text>
+            <pos>0.703846154 0.7625</pos>
+            <size>0.284615384 0.083333333</size>
+            <fontPath>${themePath}/assets/fonts/Roboto-Bold.ttf</fontPath>
+            <fontSize>0.05416666666666667</fontSize>
+            <lineSpacing>1</lineSpacing>
+            <color>${ink}</color>
+            <alignment>center</alignment>
+            <zIndex>6</zIndex>
+        </text>
+        <text name="systemInfo">
+            <pos>0.703846154 0.854166667</pos>
+            <size>0.284615384 0.05</size>
+            <fontPath>${themePath}/assets/fonts/Roboto-Regular.ttf</fontPath>
+            <fontSize>0.0375</fontSize>
+            <color>${muted}</color>
+            <alignment>center</alignment>
+            <zIndex>6</zIndex>
+        </text>
+    </view>
+</theme>

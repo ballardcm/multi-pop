@@ -13,6 +13,7 @@ The AYN Odin 2 edition, which calls itself **Single Pop** on screen and is curre
 | Thor | AYN Thor, ROCKNIX 20261001 or 20261101 | [`systems/thor`](systems/thor/README.md) | [`thor-` releases](https://github.com/ballardcm/multi-pop/releases?q=thor-) |
 | RG DS | Anbernic RG DS, ROCKNIX 20261001 or 20261101 | [`systems/rgds`](systems/rgds/README.md) | [`rgds-` releases](https://github.com/ballardcm/multi-pop/releases?q=rgds-) |
 | RG DS Plus | Anbernic RG DS Plus, ROCKNIX 20261001 or 20261101 | [Plus install guide and testing limits](systems/rgds/docs/rgds-plus.md) | [`rgds-plus-` releases](https://github.com/ballardcm/multi-pop/releases?q=rgds-plus-) |
+| RG DDS | Anbernic RG DDS, tested only on the ROCKNIX 20261225 nightly | [`systems/rgdds`](systems/rgdds/README.md) | [`rgdds-` releases](https://github.com/ballardcm/multi-pop/releases?q=rgdds-) |
 | Odin 2 (Single Pop), preview | AYN Odin 2 on ROCKNIX 20261101, stock EmulationStation; not tested on the Odin 2 Portal | [`systems/odin2`](systems/odin2/README.md) | [`odin2-` releases](https://github.com/ballardcm/multi-pop/releases?q=odin2-) |
 
 The bundled frontends were built for ROCKNIX 20261001 and also run on 20261101. Installing and removing work on 20261101 from Thor 11.14.26.1 and from RG DS and RG DS Plus 11.15.26.1; earlier RG DS and Plus releases refuse both there, so update before removing one. The full control checklist has not been repeated on 20261101 for any device.
@@ -21,7 +22,7 @@ Install from the newest release for your device, following its system README. Ev
 
 ## Release tags
 
-- `thor-MM.DD.YY.N`, `rgds-MM.DD.YY.N`, `rgds-plus-MM.DD.YY.N` and `odin2-MM.DD.YY.N`, such as `thor-11.14.26.1`, are installable releases: month, day, two-digit year and that day's release revision. These are the only tags the updaters install, each device only its own, and they skip drafts and prereleases. The Odin 2 edition has no updater yet.
+- `thor-MM.DD.YY.N`, `rgds-MM.DD.YY.N`, `rgds-plus-MM.DD.YY.N`, `rgdds-MM.DD.YY.N` and `odin2-MM.DD.YY.N`, such as `thor-11.14.26.1`, are installable releases: month, day, two-digit year and that day's release revision. These are the only tags the updaters install, each device only its own, and they skip drafts and prereleases. The Odin 2 edition has no updater yet.
 - `odin2-11.22.26.Preview` is the Odin 2's first release, a prerelease published while the edition is in preview. Only the Odin 2 may publish a worded `Preview` label, because it has no updater to confuse.
 - `thor-frontend-*` and `rgds-frontend-*` are prereleases holding each system's verified frontend binary and source archives, which packaging downloads. They are not installable themes.
 - `rgds-plus-10.30.26.Preview` is the earlier RG DS Plus prerelease, installed by hand; its updater follows no published tag. The Plus source is generated from the RG DS profile with its own pinned frontend inputs, held in `rgds-frontend-plus-*` prereleases.

@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<theme>
+    <formatVersion>7</formatVersion>
+
+    <view name="gamecarousel">
+        <text name="top-touch-hints" extra="true">
+            <text>Swipe left/right to browse · Tap to select</text>
+            <pos>0.397836538 0.940740741</pos><size>0.286458333 0.044444444</size>
+            <fontPath>${themePath}/assets/fonts/Roboto-Regular.ttf</fontPath><fontSize>0.031481481</fontSize>
+            <color>${muted}</color><alignment>center</alignment><zIndex>6</zIndex>
+        </text>
+        <text name="top-library-back" extra="true">
+            <text>‹</text>
+            <pos>0.313301282 0.014814815</pos><size>0.02724359 0.092592593</size>
+            <fontPath>${themePath}/assets/fonts/Roboto-Bold.ttf</fontPath><fontSize>0.092592593</fontSize>
+            <color>${accentInk}</color><alignment>center</alignment><verticalAlignment>center</verticalAlignment><zIndex>6</zIndex>
+        </text>
+        <text name="top-game-system" extra="true">
+            <visible>${platformTextVisible}</visible>
+            <text>{game:system:collection} ? proper({game:system:fullName}) : {game:system:fullName}</text>
+            <pos>0.3125 0.574074074</pos><size>0.075320512 0.212962963</size>
+            <fontPath>${themePath}/assets/fonts/RobotoCondensed-Bold.ttf</fontPath><fontSize>0.04</fontSize><lineSpacing>1</lineSpacing>
+            <color>${accentInk}</color><alignment>center</alignment><forceUppercase>true</forceUppercase><zIndex>3</zIndex>
+        </text>
+        <!-- One media component owns the snapshot and video so a cover can never overlap the system's artwork. -->
+        <image name="media-well" extra="true">
+            <path>${themePath}/assets/ui/preview-frame.svg</path>
+            <pos>0.397836538 0.074074074</pos><size>0.194310897 0.631</size><zIndex>2</zIndex>
+        </image>
+        <video name="md_video">
+            <pos>0.494991987 0.389574074</pos><origin>0.5 0.5</origin>
+            <maxSize>0.187900641 0.603</maxSize>
+            <delay>3</delay><audio>false</audio><effect>none</effect>
+            <showSnapshotNoVideo>true</showSnapshotNoVideo><showSnapshotDelay>true</showSnapshotDelay>
+            <snapshotSource>image</snapshotSource><zIndex>5</zIndex>
+        </video>
+        <text name="preview-unavailable" extra="true">
+            <text>Gameplay preview unavailable</text><visible>empty(firstfile({game:image}, {game:thumbnail}, {game:video}))</visible>
+            <pos>0.403445512 0.343</pos><size>0.183092949 0.092592593</size>
+            <fontPath>${themePath}/assets/fonts/Roboto-Regular.ttf</fontPath><fontSize>0.031481481</fontSize>
+            <color>FFFFFFFF</color><alignment>center</alignment><zIndex>4</zIndex>
+        </text>
+        <text name="preview-label" extra="true">
+            <text>GAMEPLAY PREVIEW</text>
+            <pos>0.397836538 0.75</pos><size>0.194310897 0.042592593</size>
+            <fontPath>${themePath}/assets/fonts/Roboto-Bold.ttf</fontPath><fontSize>0.028703704</fontSize>
+            <color>${muted}</color><alignment>center</alignment><zIndex>6</zIndex>
+        </text>
+        <text name="preview-caption" extra="true">
+            <text>{game:name}</text><emptyTextDefaults>false</emptyTextDefaults>
+            <pos>0.600160257 0.087037037</pos><size>0.084134615 0.202777778</size>
+            <fontPath>${themePath}/assets/fonts/RobotoCondensed-Bold.ttf</fontPath><fontSize>0.046296296</fontSize>
+            <lineSpacing>1</lineSpacing><verticalAlignment>top</verticalAlignment><autoScroll>vertical</autoScroll><autoScrollDelay>5000</autoScrollDelay>
+            <color>${ink}</color><alignment>left</alignment><zIndex>6</zIndex>
+        </text>
+        <text name="preview-genre" extra="true">
+            <text>{game:genre}</text><emptyTextDefaults>false</emptyTextDefaults><visible>!empty({game:genre})</visible>
+            <pos>0.600160257 0.314814815</pos><size>0.084134615 0.087037037</size>
+            <fontPath>${themePath}/assets/fonts/Roboto-Bold.ttf</fontPath><fontSize>0.029629630</fontSize><lineSpacing>1</lineSpacing>
+            <color>${ink}</color><alignment>left</alignment><zIndex>6</zIndex>
+        </text>
+        <text name="preview-publisher" extra="true">
+            <text>empty({game:releaseyear}) ? {game:publisher} : empty({game:publisher}) ? {game:releaseyear} : {game:releaseyear} + ' · ' + {game:publisher}</text>
+            <emptyTextDefaults>false</emptyTextDefaults>
+            <pos>0.600160257 0.421296296</pos><size>0.084134615 0.096296296</size>
+            <fontPath>${themePath}/assets/fonts/Roboto-Regular.ttf</fontPath><fontSize>0.025925926</fontSize><lineSpacing>1</lineSpacing>
+            <color>${muted}</color><alignment>left</alignment><zIndex>6</zIndex>
+        </text>
+        <!-- The description scrolls only when necessary, leaving the screenshot visible while the game details are read. -->
+        <text name="preview-description" extra="true">
+            <text>{game:desc}</text><emptyTextDefaults>false</emptyTextDefaults><visible>!empty({game:desc})</visible>
+            <pos>0.600160257 0.550925926</pos><size>0.084134615 0.35462963</size>
+            <fontPath>${themePath}/assets/fonts/Roboto-Regular.ttf</fontPath><fontSize>0.028703704</fontSize>
+            <lineSpacing>1.15</lineSpacing><verticalAlignment>top</verticalAlignment><autoScroll>vertical</autoScroll><autoScrollDelay>5000</autoScrollDelay>
+            <color>${ink}</color><alignment>left</alignment><zIndex>6</zIndex>
+        </text>
+        <text name="browse-hints" extra="true">
+            <text>A Play  ·  X Game info  ·  L/R Page  ·  B Back</text>
+            <fontSize>0.029166667</fontSize>
+        </text>
+        <text name="library-back" extra="true">
+            <text>‹</text>
+            <pos>0.699255584 0.014814815</pos>
+            <size>0.033746898 0.092592593</size>
+            <fontPath>${themePath}/assets/fonts/Roboto-Bold.ttf</fontPath>
+            <fontSize>0.070833333</fontSize>
+            <color>${accentInk}</color>
+            <alignment>center</alignment>
+            <verticalAlignment>center</verticalAlignment>
+            <zIndex>6</zIndex>
+        </text>
+        <text name="library-header" extra="true">
+            <text>{game:system:collection} ? proper({game:system:fullName}) : {game:system:fullName}</text>
+            <pos>0.735576923 0.025</pos>
+            <size>0.149038461 0.066666667</size>
+            <fontPath>${themePath}/assets/fonts/Roboto-Bold.ttf</fontPath>
+            <fontSize>0.0375</fontSize>
+            <color>${accentInk}</color>
+            <alignment>left</alignment>
+            <zIndex>3</zIndex>
+            <visible>${platformTextVisible}</visible>
+            <verticalAlignment>center</verticalAlignment>
+            <autoScroll>horizontal</autoScroll>
+        </text>
+        <image name="library-platform-logo" extra="true">
+            <path>${platformLogo}</path>
+            <visible>${platformLogoVisible}</visible>
+            <pos>0.810576923 0.058333333</pos>
+            <origin>0.5 0.5</origin>
+            <maxSize>0.15 0.079166667</maxSize>
+            <color>${accentInk}</color>
+            <linearSmooth>true</linearSmooth>
+            <zIndex>4</zIndex>
+        </image>
+        <gamecarousel name="gamecarousel">
+            <type>horizontal</type>
+            <pos>0.846153846 0.45</pos>
+            <origin>0.5 0.5</origin>
+            <size>0.307692308 0.6</size>
+            <logoSize>0.25 0.771604938</logoSize>
+            <logoScale>1.15</logoScale>
+            <maxLogoCount>3</maxLogoCount>
+            <minLogoOpacity>0.7</minLogoOpacity>
+            <imageSource>thumbnail</imageSource>
+            <color>00000000</color>
+            <zIndex>5</zIndex>
+            <itemTemplate>
+                <image name="card" extra="true">
+                    <path>${themePath}/assets/ui/card.svg</path>
+                    <pos>0 0</pos>
+                    <size>1 1</size>
+                    <zIndex>0</zIndex>
+                    <linearSmooth>true</linearSmooth>
+                </image>
+                <image name="cover" extra="true">
+                    <path>firstfile({game:thumbnail}, {game:image})</path>
+                    <default>${systemCard}</default>
+                    <pos>0.5 0.5</pos>
+                    <origin>0.5 0.5</origin>
+                    <maxSize>0.94 0.94</maxSize>
+                    <zIndex>1</zIndex>
+                    <linearSmooth>true</linearSmooth>
+                </image>
+                <text name="missing-cover-name" extra="true">
+                    <text>{game:name}</text>
+                    <visible>empty(firstfile({game:thumbnail}, {game:image}))</visible>
+                    <pos>0.07 0.735</pos>
+                    <size>0.86 0.23</size>
+                    <fontPath>${themePath}/assets/fonts/Roboto-Bold.ttf</fontPath>
+                    <fontSize>0.031481481</fontSize>
+                    <lineSpacing>1</lineSpacing>
+                    <verticalAlignment>top</verticalAlignment>
+                    <color>${ink}</color>
+                    <backgroundColor>FAFBFEFF</backgroundColor>
+                    <alignment>center</alignment>
+                    <zIndex>2</zIndex>
+                </text>
+            </itemTemplate>
+            <defaultTransition>instant</defaultTransition>
+            <transitionSpeed>100</transitionSpeed>
+        </gamecarousel>
+        <text name="gamecarouselLogoText">
+            <fontPath>${themePath}/assets/fonts/Roboto-Bold.ttf</fontPath>
+            <fontSize>0.045370370</fontSize>
+            <color>${ink}</color>
+            <alignment>center</alignment>
+        </text>
+        <text name="logoText">
+            <visible>false</visible>
+        </text>
+        <text name="md_name">
+            <pos>0.703846154 0.754166667</pos>
+            <size>0.284615384 0.1125</size>
+            <fontPath>${themePath}/assets/fonts/Roboto-Bold.ttf</fontPath>
+            <fontSize>0.041666667</fontSize>
+            <lineSpacing>1</lineSpacing>
+            <color>${ink}</color>
+            <alignment>center</alignment>
+            <zIndex>6</zIndex>
+            <verticalAlignment>center</verticalAlignment>
+            <autoScroll>vertical</autoScroll>
+            <autoScrollDelay>5000</autoScrollDelay>
+        </text>
+        <text name="selected-game-meta" extra="true">
+            <text>empty({game:releaseyear}) ? {game:genre} : empty({game:genre}) ? {game:releaseyear} : {game:genre} + ' · ' + {game:releaseyear}</text>
+            <emptyTextDefaults>false</emptyTextDefaults>
+            <pos>0.703846154 0.870833333</pos>
+            <size>0.284615384 0.05</size>
+            <fontPath>${themePath}/assets/fonts/Roboto-Regular.ttf</fontPath>
+            <fontSize>0.029166667</fontSize>
+            <color>${muted}</color>
+            <alignment>center</alignment>
+            <zIndex>6</zIndex>
+        </text>
+        <text name="md_description">
+            <visible>false</visible>
+        </text>
+    </view>
+</theme>

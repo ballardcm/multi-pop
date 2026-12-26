@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "release_repo": "ballardcm/multi-pop",
+  "release_tag": "rgdds-frontend-20261225-1",
+  "firmware_version": "20261225",
+  "firmware_revision": "ee0f2ff591ccae8a89176d1d7c6e1e66e33b9a81",
+  "frontend_revision": "dbeda55f43e124463ee61246563dfdfa67a87423",
+  "frontend": {
+    "asset": "emulationstation-rgdds-aarch64",
+    "sha256": "f5e14657406f6d963079c46fe35d4d548cf6f63755f1e3c1a50654b551957044"
+  },
+  "upstream_source": {
+    "asset": "emulationstation-source-dbeda55f.tar.gz",
+    "url": "https://github.com/ROCKNIX/emulationstation-next/archive/dbeda55f43e124463ee61246563dfdfa67a87423.tar.gz",
+    "sha256": "db22eb0ae6f6be4c6b318de38f5aea07152008c87fd5719292de1002e1510438"
+  },
+  "sdl_source": {
+    "asset": "SDL2-2.32.10.tar.gz",
+    "url": "https://github.com/libsdl-org/SDL/releases/download/release-2.32.10/SDL2-2.32.10.tar.gz",
+    "sha256": "5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165"
+  },
+  "build_inputs": {
+    "multi-pop-rgdds/frontend/rgdds-popup-placement.patch": "31b84f47c137d128f11fc2e34375c9b47e8272fff2fb3c8dee73ec21db13c115",
+    "multi-pop-rgdds/frontend/rgdds-game-paging.patch": "ef10bac45aa15f8553343854d194030b73d80b9403027d09f0ec5607124e93ef",
+    "multi-pop-rgdds/frontend/rgdds-runtime-integration.patch": "ba2d94798a9ce7467a917c1745be8fcef99c86d53443c97bd0ae112acc7f6f85",
+    "multi-pop-rgdds/frontend/rgdds-menu-options.patch": "626b8b9adb202aff6ad99db1f00a283de6900b2323e2a763c3537aef84acdcf2",
+    "multi-pop-rgdds/frontend/rgdds-stacked-panels.patch": "38a105d215089cb325eccd06c4da155f2d968a2ee63a999389c53890ee63e18e",
+    "frontend-build/build-frontend.sh": "21c0a9bb597e19970a0e6ca732d740d092bf31b241b18834a9e016043c525264",
+    "frontend-build/Dockerfile": "d29304ca465aa9a7600f7999b42d91ca80547fcedec0e3a1537eeb8ff6cb51db"
+  },
+  "pugixml_source": {
+    "asset": "pugixml-source.tar.gz",
+    "url": "https://github.com/zeux/pugixml/archive/61c944895e071872370219cadade8423dc6e04dc.tar.gz",
+    "sha256": "d82e28c844f46165bdb2c160466073087888ec81ea87fbe66e3dc7f36aa5c835"
+  }
+}

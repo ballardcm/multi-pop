@@ -9,6 +9,7 @@ SHARED = ROOT / "shared"
 THEMES = {
     "thor": ROOT / "systems/thor/multi-pop-thor",
     "rgds": ROOT / "systems/rgds/multi-pop-rgds",
+    "rgdds": ROOT / "systems/rgdds/multi-pop-rgdds",
     "odin2": ROOT / "systems/odin2/multi-pop-odin2",
 }
 

@@ -1,6 +1,6 @@
 name: System release
 
-# Thor, RG DS and the Odin 2 share one release pipeline so the systems check, package and publish the same way. Each system
+# Thor, RG DS, RG DDS and the Odin 2 share one release pipeline so the systems check, package and publish the same way. Each system
 # keeps its own tools and tests in systems/<system>, and every step runs there because those tools locate the project
 # root from their own path and inventory sources with git ls-files relative to it. The working directory is set per job
 # because workflow-level defaults cannot read inputs.
@@ -8,7 +8,7 @@ on:
   workflow_call:
     inputs:
       system:
-        description: thor, rgds or odin2
+        description: thor, rgds, rgdds or odin2
         required: true
         type: string
       preview:
@@ -37,7 +37,7 @@ jobs:
       - name: Reject an unknown system
         run: |
           case "${{ inputs.system }}" in
-            thor|rgds|odin2) ;;
+            thor|rgds|rgdds|odin2) ;;
             *) echo "Unknown system: ${{ inputs.system }}" >&2; exit 1 ;;
           esac
       # The artwork, logos, fonts and platform list live once in shared/, and each theme links to them; a link that
@@ -66,6 +66,14 @@ jobs:
           python3 tools/test-package-release.py
           python3 tools/test-release-version.py
           python3 tools/test-popup-bounds.py
+      - name: Check the RG DDS theme and updater
+        if: inputs.system == 'rgdds'
+        run: |
+          python3 tools/check-rgdds.py
+          python3 tools/test-auto-update.py
+          python3 tools/test-update-isolation.py
+          python3 tools/test-package-release.py
+          python3 tools/test-release-version.py
       # The Odin 2 theme runs on the stock frontend, so its checks cover only the theme and its packaging.
       - name: Check the Odin 2 theme
         if: inputs.system == 'odin2'
@@ -127,6 +135,7 @@ jobs:
           case "$SYSTEM" in
             thor) name="Thor"; notes="Ready-to-install archive for AYN Thor on ROCKNIX 20261001 or 20261101, matching source bundle, and SHA256SUMS. Installation, removal and rollback steps: https://github.com/ballardcm/multi-pop/tree/main/systems/thor#install Other firmware versions require a newly validated frontend." ;;
             odin2) name="Odin 2"; notes="Ready-to-install theme for AYN Odin 2 on ROCKNIX's stock EmulationStation (shown on screen as Single Pop), matching source ZIP, and SHA256SUMS. Installation and removal steps: https://github.com/ballardcm/multi-pop/tree/main/systems/odin2#install" ;;
+            rgdds) name="RG DDS"; notes="Ready-to-install theme for Anbernic RG DDS, matching source ZIP, and SHA256SUMS. Built and tested on the ROCKNIX 20261225 nightly only; a later ROCKNIX build may break it. Installation and removal steps: https://github.com/ballardcm/multi-pop/tree/main/systems/rgdds#install" ;;
             rgds) name="RG DS"; notes="Ready-to-install theme for RG DS on ROCKNIX 20261001 or 20261101, matching source ZIP, and SHA256SUMS. See https://github.com/ballardcm/multi-pop/tree/main/systems/rgds#readme for installation, contributor credits, and recovery." ;;
           esac
           label=$(python3 -c 'import sys; sys.path.insert(0, "tools"); from pathlib import Path; from release_version import read_release; print(read_release(Path("."))[1])')
@@ -139,7 +148,7 @@ jobs:
           if [ "$SYSTEM" = odin2 ] && python3 -c 'import re, sys; sys.exit(not re.fullmatch(r"odin2-\d{2}\.\d{2}\.\d{2}\.Preview", sys.argv[1]))' "$tag"; then
             prerelease=true
           else
-            python3 -c 'import re, sys; assert re.fullmatch(r"(thor|rgds|odin2)-\d{2}\.\d{2}\.\d{2}\.\d{1,3}", sys.argv[1]), "Tag " + sys.argv[1] + " would be ignored by the updater; use a numbered revision"' "$tag"
+            python3 -c 'import re, sys; assert re.fullmatch(r"(thor|rgds|rgdds|odin2)-\d{2}\.\d{2}\.\d{2}\.\d{1,3}", sys.argv[1]), "Tag " + sys.argv[1] + " would be ignored by the updater; use a numbered revision"' "$tag"
           fi
           # The packaged label must be the one the tag claims, or the device would show a different version.
           packaged=$(unzip -p "dist/multi-pop-$SYSTEM-rocknix-"*.zip "multi-pop-$SYSTEM/version.json" | python3 -c 'import json, sys; print(json.load(sys.stdin).get("display_version", ""))')

@@ -1,0 +1,4 @@
+# To do
+
+- [ ] Thor and RG DS: change the systems-screen hint "B jump" to "B go to…", as on the RG DDS. B opens the "Go to manufacturer" list, and "jump" did not say so. The text is in `systems/thor/multi-pop-thor/layouts/system.xml` and `systems/rgds/multi-pop-rgds/layouts/system.xml`; the RG DS Plus theme is generated from the RG DS one.
+- [ ] Thor, RG DS and RG DS Plus: bring over the RG DDS updater's self-repair (`systems/rgdds/multi-pop-rgdds/scripts/auto_update.py` and `start_es_rgdds.sh`). It accepts a release when the new frontend loads on the device instead of when the firmware matches, falls back to the stock frontend when the installed one no longer loads, and keeps looking for a working release meanwhile. It also clears interrupted downloads and failed versions, and says when a manual download has started. Needs testing on each device; the existing updaters refuse a changed launcher, so plan how that change reaches installed devices.

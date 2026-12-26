@@ -1,0 +1,268 @@
+--- /dev/null
++++ b/es-core/src/StackedPanels.h
+@@ -0,0 +1,37 @@
++#pragma once
++
++// ROCKNIX's KWin session stacks the RG DDS panels, and its DS window rules, lower-backlight watcher and touch mapping all
++// rely on that. Multi Pop's canvas is instead one wide row: a hidden 960-pixel margin, the 1200-pixel upper panel and the
++// 960-pixel lower panel. The frontend therefore draws the wide canvas off screen and presents its two visible parts in a
++// single 1200x1440 window that covers both panels as ROCKNIX arranges them.
++namespace StackedPanels
++{
++	const int CANVAS_WIDTH = 3120;
++	const int CANVAS_HEIGHT = 720;
++	const int UPPER_LEFT = 960;
++	const int UPPER_WIDTH = 1200;
++	const int LOWER_LEFT = 2160;
++	const int LOWER_WIDTH = 960;
++	const int WINDOW_WIDTH = 1200;
++	const int WINDOW_HEIGHT = 1440;
++	// The narrower lower panel is centered under the upper one.
++	const int LOWER_INSET = (WINDOW_WIDTH - LOWER_WIDTH) / 2;
++
++	inline bool matches(int width, int height) { return width == CANVAS_WIDTH && height == CANVAS_HEIGHT; }
++
++	// Touch arrives in window coordinates; every hit test works in canvas coordinates.
++	inline void windowToCanvas(int& x, int& y)
++	{
++		if (y < CANVAS_HEIGHT)
++		{
++			x += UPPER_LEFT;
++			return;
++		}
++
++		x -= LOWER_INSET;
++		// A finger at the lower panel's edge must not land on the upper panel, its neighbor on the canvas.
++		x = x < 0 ? 0 : (x >= LOWER_WIDTH ? LOWER_WIDTH - 1 : x);
++		x += LOWER_LEFT;
++		y -= CANVAS_HEIGHT;
++	}
++}
+--- a/es-core/src/renderers/Renderer.cpp
++++ b/es-core/src/renderers/Renderer.cpp
+@@ -9,11 +9,13 @@
+ #include "math/Vector2i.h"
+ #include "resources/ResourceManager.h"
+ #include "ImageIO.h"
++#include "StackedPanels.h"
+ #include "Log.h"
+ #include "Settings.h"
+ #include "utils/StringUtil.h"
+ 
+ #include <SDL.h>
++#include <cstdlib>
+ #include <stack>
+ 
+ #if WIN32
+@@ -89,6 +91,12 @@
+ 		int mx = x;
+ 		int my = y;
+ 
++		if (StackedPanels::matches(windowWidth, windowHeight))
++		{
++			StackedPanels::windowToCanvas(mx, my);
++			return Vector2i(mx, my);
++		}
++
+ 		switch (Renderer::getScreenRotate())
+ 		{
+ 		case 1:
+@@ -148,7 +156,16 @@
+ 	{
+ 		LOG(LogInfo) << "Creating window...";
+ 
+-		if(SDL_Init(SDL_INIT_VIDEO) != 0)
++		// A separate application id keeps the window rule away from the stock frontend. SDL reads the variable only while it
++		// starts, so it is removed again at once and no launched game inherits it.
++		const bool stackedPanels = StackedPanels::matches(Settings::getInstance()->getInt("WindowWidth"), Settings::getInstance()->getInt("WindowHeight"));
++		if (stackedPanels)
++			SDL_setenv("SDL_VIDEO_WAYLAND_WMCLASS", "multi-pop-rgdds", 1);
++		const int videoResult = SDL_Init(SDL_INIT_VIDEO);
++		if (stackedPanels)
++			unsetenv("SDL_VIDEO_WAYLAND_WMCLASS");
++
++		if(videoResult != 0)
+ 		{
+ 			LOG(LogError) << "Error initializing SDL!\n	" << SDL_GetError();
+ 			return false;
+@@ -241,7 +258,18 @@
+ 			}
+ 		}
+ 
+-		if((sdlWindow = SDL_CreateWindow("EmulationStation", sdlWindowPosition.x(), sdlWindowPosition.y(), windowWidth, windowHeight, windowFlags)) == nullptr)
++		// windowWidth and windowHeight keep describing the canvas, which is what all drawing and clipping is measured against.
++		int sdlWidth = windowWidth;
++		int sdlHeight = windowHeight;
++		if (StackedPanels::matches(windowWidth, windowHeight))
++		{
++			sdlWidth = StackedPanels::WINDOW_WIDTH;
++			sdlHeight = StackedPanels::WINDOW_HEIGHT;
++			// A fullscreen window could cover only one panel.
++			windowFlags = SDL_WINDOW_BORDERLESS | getWindowFlags();
++		}
++
++		if((sdlWindow = SDL_CreateWindow("EmulationStation", sdlWindowPosition.x(), sdlWindowPosition.y(), sdlWidth, sdlHeight, windowFlags)) == nullptr)
+ 		{
+ 			LOG(LogError) << "Error creating SDL window!\n\t" << SDL_GetError();
+ 			return false;
+--- a/es-core/src/renderers/Renderer_GLES30.cpp
++++ b/es-core/src/renderers/Renderer_GLES30.cpp
+@@ -7,6 +7,7 @@
+ #include "math/Transform4x4f.h"
+ #include "utils/StringUtil.h"
+ #include "utils/FileSystemUtil.h"
++#include "StackedPanels.h"
+ #include "Log.h"
+ #include "Settings.h"
+ 
+@@ -1102,6 +1103,71 @@
+ 	}
+ 
+ //////////////////////////////////////////////////////////////////////////
++	// Zero is the window itself, so every device without stacked panels keeps drawing straight to it.
++	static GLuint canvasFramebuffer = 0;
++	static GLuint canvasColor = 0;
++	static GLuint canvasStencil = 0;
++
++	static void destroyCanvas()
++	{
++		if (canvasFramebuffer != 0)
++			GLES30_CALL(glDeleteFramebuffers(1, &canvasFramebuffer));
++		if (canvasColor != 0)
++			GLES30_CALL(glDeleteRenderbuffers(1, &canvasColor));
++		if (canvasStencil != 0)
++			GLES30_CALL(glDeleteRenderbuffers(1, &canvasStencil));
++		canvasFramebuffer = canvasColor = canvasStencil = 0;
++	}
++
++	static void createCanvas()
++	{
++		canvasFramebuffer = canvasColor = canvasStencil = 0;
++		if (!StackedPanels::matches(getWindowWidth(), getWindowHeight()))
++			return;
++
++		GLES30_CALL(glGenRenderbuffers(1, &canvasColor));
++		GLES30_CALL(glBindRenderbuffer(GL_RENDERBUFFER, canvasColor));
++		GLES30_CALL(glRenderbufferStorage(GL_RENDERBUFFER, GL_RGBA8, StackedPanels::CANVAS_WIDTH, StackedPanels::CANVAS_HEIGHT));
++		GLES30_CALL(glGenRenderbuffers(1, &canvasStencil));
++		GLES30_CALL(glBindRenderbuffer(GL_RENDERBUFFER, canvasStencil));
++		// Rounded corners are masked with the stencil, which the window would otherwise provide.
++		GLES30_CALL(glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, StackedPanels::CANVAS_WIDTH, StackedPanels::CANVAS_HEIGHT));
++		GLES30_CALL(glGenFramebuffers(1, &canvasFramebuffer));
++		GLES30_CALL(glBindFramebuffer(GL_FRAMEBUFFER, canvasFramebuffer));
++		GLES30_CALL(glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_RENDERBUFFER, canvasColor));
++		GLES30_CALL(glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_RENDERBUFFER, canvasStencil));
++		if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
++		{
++			const std::string error = "Unable to create the dual-panel canvas";
++			LOG(LogError) << error;
++			throw std::runtime_error(error);
++		}
++	}
++
++	// Copies the canvas's two visible parts into the window; the hidden margin is never shown.
++	static void presentCanvas()
++	{
++		const GLES30StateCache oldState = stateCache;
++		// Scissoring also clips blits.
++		setScissorState(false);
++
++		GLES30_CALL(glBindFramebuffer(GL_READ_FRAMEBUFFER, canvasFramebuffer));
++		GLES30_CALL(glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0));
++		GLES30_CALL(glClear(GL_COLOR_BUFFER_BIT));
++		// OpenGL counts rows from the bottom, so the lower panel is the window's first half.
++		const int height = StackedPanels::CANVAS_HEIGHT;
++		GLES30_CALL(glBlitFramebuffer(
++			StackedPanels::UPPER_LEFT, 0, StackedPanels::UPPER_LEFT + StackedPanels::UPPER_WIDTH, height,
++			0, height, StackedPanels::UPPER_WIDTH, 2 * height, GL_COLOR_BUFFER_BIT, GL_NEAREST));
++		GLES30_CALL(glBlitFramebuffer(
++			StackedPanels::LOWER_LEFT, 0, StackedPanels::LOWER_LEFT + StackedPanels::LOWER_WIDTH, height,
++			StackedPanels::LOWER_INSET, 0, StackedPanels::LOWER_INSET + StackedPanels::LOWER_WIDTH, height, GL_COLOR_BUFFER_BIT, GL_NEAREST));
++		GLES30_CALL(glBindFramebuffer(GL_FRAMEBUFFER, 0));
++
++		if (oldState.scissorEnabled)
++			setScissorState(true, oldState.scissorRect);
++	}
++
+ 	GLES30Renderer::GLES30Renderer() : mFrameBuffer(-1)
+ 	{
+ 
+@@ -1300,6 +1366,7 @@
+ 		setupVertexBuffer();
+ 		setupPixelUploadBuffers();
+ 		resetStateCaches();
++		createCanvas();
+ 
+ 		GLES30_CALL(glClearColor(0.0f, 0.0f, 0.0f, 1.0f));
+ 		GLES30_CALL(glClear(GL_COLOR_BUFFER_BIT));
+@@ -1378,6 +1445,7 @@
+ 		shaderProgramAlpha.deleteProgram();
+ 
+ 		destroyPixelUploadBuffers();
++		destroyCanvas();
+ 
+ 		if (quadIndexBuffer != 0)
+ 		{
+@@ -1863,6 +1931,9 @@
+ 		flushQuadBatch();
+ 		useProgram(nullptr);
+ 
++		if (canvasFramebuffer != 0)
++			presentCanvas();
++
+ 		GLES30_CALL(glBindFramebuffer(GL_FRAMEBUFFER, 0));
+ 		const GLenum discardedAttachments[] = { GL_DEPTH, GL_STENCIL };
+ 		GLES30_CALL(glInvalidateFramebuffer(GL_FRAMEBUFFER, 2, discardedAttachments));
+@@ -1872,6 +1943,7 @@
+ 		Sleep(0);
+ #endif
+ 		SDL_GL_SwapWindow(getSDLWindow());
++		GLES30_CALL(glBindFramebuffer(GL_FRAMEBUFFER, canvasFramebuffer));
+ 		GLES30_CALL(glClear(GL_COLOR_BUFFER_BIT));
+ 	} // swapBuffers
+ 
+@@ -2145,7 +2217,7 @@
+ 				{
+ 					bindTexture(nTextureID);
+ 
+-					GLES30_CALL(glBindFramebuffer(GL_READ_FRAMEBUFFER, 0));
++					GLES30_CALL(glBindFramebuffer(GL_READ_FRAMEBUFFER, canvasFramebuffer));
+ 					GLES30_CALL(glBindFramebuffer(GL_DRAW_FRAMEBUFFER, mFrameBuffer));
+ 					GLES30_CALL(glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, nTextureID, 0));
+ #if defined(USE_OPENGLES_30)
+@@ -2165,7 +2237,7 @@
+ 						GLES30_CALL(glBlitFramebuffer(x, height - y - h, x + w, height - y, 0, 0, tw, th, GL_COLOR_BUFFER_BIT, GL_NEAREST));
+ 
+ 					if (shaderBatch->size() == 1 && data == nullptr)
+-						GLES30_CALL(glBindFramebuffer(GL_FRAMEBUFFER, 0));
++						GLES30_CALL(glBindFramebuffer(GL_FRAMEBUFFER, canvasFramebuffer));
+ 					else
+ 					{
+ 						GLES30_CALL(glBindFramebuffer(GL_DRAW_FRAMEBUFFER, nFrameBuffer2));
+@@ -2208,7 +2280,7 @@
+ 							break;
+ 						}
+ 
+-						GLES30_CALL(glBindFramebuffer(GL_FRAMEBUFFER, 0));
++						GLES30_CALL(glBindFramebuffer(GL_FRAMEBUFFER, canvasFramebuffer));
+ 					}
+ 					else
+ 						GLES30_CALL(glBindFramebuffer(GL_DRAW_FRAMEBUFFER, i % 2 == 1 ? mFrameBuffer : nFrameBuffer2));
+@@ -2240,7 +2312,7 @@
+ 
+ 			if (!framebufferComplete)
+ 			{
+-				GLES30_CALL(glBindFramebuffer(GL_FRAMEBUFFER, 0));
++				GLES30_CALL(glBindFramebuffer(GL_FRAMEBUFFER, canvasFramebuffer));
+ 				bindTexture(0);
+ 				if (nTextureID != mShaderTexture)
+ 					destroyTexture(nTextureID);
+@@ -2258,7 +2330,7 @@
+ 			if (data != nullptr)
+ 			{
+ 				GLES30_CALL(glFramebufferTexture2D(GL_DRAW_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0)); // Detach
+-				GLES30_CALL(glBindFramebuffer(GL_FRAMEBUFFER, 0));
++				GLES30_CALL(glBindFramebuffer(GL_FRAMEBUFFER, canvasFramebuffer));
+ 
+ 				bool takeFirst = (shaderBatch->size() - 1) % 2 == 1;
+ 				*data = takeFirst ? nTextureID : nTexture2;

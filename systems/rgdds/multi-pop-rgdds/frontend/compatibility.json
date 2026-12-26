@@ -1,0 +1,13 @@
+{
+  "hardware": "Anbernic RG DDS",
+  "architecture": "aarch64",
+  "firmware": "20261225 nightly",
+  "firmware_revision": "ee0f2ff591ccae8a89176d1d7c6e1e66e33b9a81",
+  "frontend_revision": "dbeda55f43e124463ee61246563dfdfa67a87423",
+  "artifact_sha256": "f5e14657406f6d963079c46fe35d4d548cf6f63755f1e3c1a50654b551957044",
+  "artifact_bytes": 10431360,
+  "canvas": [3120, 720],
+  "window": [1200, 1440],
+  "service_keys_compiled_in": false,
+  "device_validation": "See docs/port-status.md"
+}

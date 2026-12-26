@@ -6,11 +6,11 @@ These apply to the whole monorepo. `systems/thor/AGENTS.md` and `systems/rgds/AG
 
 Contributions arrive through pull requests so their checks and any requested preview downloads can be reviewed before release. Never commit or push directly to `main`; GitHub protects it for maintainers too. Do not merge until the user authorizes merging. Releases are published only by a manual workflow run on `main` after the PR merges, never from a working branch.
 
-Each system's workflow (`.github/workflows/thor.yml`, `.github/workflows/rgds.yml`, `.github/workflows/odin2.yml`, `.github/workflows/rgds-plus.yml`) runs checks on PRs that touch that system's code or assets, and each runs `tools/check-shared-assets.py`. Run the same checks locally from the system's directory before opening a PR; `CLAUDE.md` lists them.
+Each system's workflow (`.github/workflows/thor.yml`, `.github/workflows/rgds.yml`, `.github/workflows/odin2.yml`, `.github/workflows/rgdds.yml`, `.github/workflows/rgds-plus.yml`) runs checks on PRs that touch that system's code or assets, and each runs `tools/check-shared-assets.py`. Run the same checks locally from the system's directory before opening a PR; `CLAUDE.md` lists them.
 
 GitHub always marks one full release as Latest, so the file-less `downloads` release holds that mark and links to every device's releases; no device release may take it, and the release workflows mark `downloads` again after each publish.
 
-Never publish a release from the old `ballardcm/multi-pop-thor` or `ballardcm/multi-pop-rgds` repositories. Devices that have not yet installed 10.28.26.Transition still poll them, and would install anything published there. Every new release comes from this repository, tagged `thor-MM.DD.YY.N`, `rgds-MM.DD.YY.N` or `odin2-MM.DD.YY.N` with a version integer above 20261028001.
+Never publish a release from the old `ballardcm/multi-pop-thor` or `ballardcm/multi-pop-rgds` repositories. Devices that have not yet installed 10.28.26.Transition still poll them, and would install anything published there. Every new release comes from this repository, tagged `thor-MM.DD.YY.N`, `rgds-MM.DD.YY.N`, `rgdds-MM.DD.YY.N` or `odin2-MM.DD.YY.N` with a version integer above 20261028001.
 
 The Odin 2 theme (`systems/odin2`, shown on screen as Single Pop) runs on ROCKNIX's stock frontend. It ships no frontend binary or updater, and its checker rejects an Automatic updates setting until an updater exists. Its one device change is `single-pop-touch.service`, installed and removed by the theme's own scripts. The service re-binds the Odin 2 touch controller that ROCKNIX 20261101 probes before the panel is powered. Thor and RG DS updaters must keep ignoring `odin2-` tags and `multi-pop-odin2-` archives. While the Odin 2 has no updater, it alone may publish `odin2-MM.DD.YY.Preview` (a `label` of `Preview` in its `release-version.json`), which the release workflow marks as a prerelease. Give it a numbered revision again before an updater ships.
 
@@ -22,6 +22,8 @@ Thor and original RG DS updaters must keep rejecting the tag and the
 prerelease may be staged as a draft for PR checks; only the manual main workflow
 publishes it. `rgds-plus-10.30.26.Preview` was the one prerelease under the
 earlier scheme, and its updater follows no published tag.
+
+The RG DDS (`systems/rgdds`) is tagged `rgdds-MM.DD.YY.N` and has its own updater. Every other updater must keep ignoring that tag and the `multi-pop-rgdds-` archives, and the RG DDS one must ignore theirs; `systems/rgdds/tools/test-update-isolation.py` runs all of them over one release list. It was built and tested on a single ROCKNIX nightly, so keep that warning in its README and release notes, and check it on new ROCKNIX builds.
 
 ## Identity and attribution
 
@@ -47,4 +49,4 @@ Keep Actions artifact and cache usage optimized. Before adding uploads, inspect 
 
 ## Releases and the updater
 
-A changed frontend patch or compiler input needs a newly built and validated frontend, registered as a new `thor-frontend-` or `rgds-frontend-` prerelease, rather than reusing the old binary. The installed updaters refuse a release that changes the firmware revision in `frontend/compatibility.json`, the launcher `start_es_thor.sh` on Thor or, on RG DS, the startup helpers `start_es_rgds.sh`, `start_after_reboot.sh` and `multi_pop_rgds_common.sh`; such changes need a reinstall and must be planned as one. See each system's `docs/releases.md`.
+A changed frontend patch or compiler input needs a newly built and validated frontend, registered as a new `thor-frontend-` or `rgds-frontend-` prerelease, rather than reusing the old binary. The installed updaters refuse a release that changes the firmware revision in `frontend/compatibility.json`, the launcher `start_es_thor.sh` on Thor or, on RG DS, the startup helpers `start_es_rgds.sh`, `start_after_reboot.sh` and `multi_pop_rgds_common.sh`; such changes need a reinstall and must be planned as one. The RG DDS updater instead installs any newer release whose frontend loads on the device, and its launcher may change, because ROCKNIX nightlies move often there. See each system's `docs/releases.md`.

@@ -2,17 +2,17 @@ name: Package system
 description: Fetch verified frontend inputs and build self-contained installable and source archives
 inputs:
   system:
-    description: thor, rgds or odin2
+    description: thor, rgds, rgdds or odin2
     required: true
 runs:
   using: composite
   steps:
     # The verified frontend binary and its source archives are maintainer prereleases of this repository, named in
     # frontend-build/release.json. release_repo is honoured so a fork can still package from the upstream inputs.
-    - name: Fetch the verified Thor frontend and its source archives
+    - name: Fetch the verified Thor or RG DDS frontend and its source archives
       shell: bash
       working-directory: systems/${{ inputs.system }}
-      if: inputs.system == 'thor'
+      if: inputs.system == 'thor' || inputs.system == 'rgdds'
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
@@ -27,10 +27,10 @@ runs:
             command.extend(['--pattern', config[key]['asset']])
         subprocess.run(command, check=True)
         PY
-    - name: Build the Thor installable and source archives
+    - name: Build the Thor or RG DDS installable and source archives
       shell: bash
       working-directory: systems/${{ inputs.system }}
-      if: inputs.system == 'thor'
+      if: inputs.system == 'thor' || inputs.system == 'rgdds'
       run: |
         python3 - <<'PY'
         import json, subprocess
